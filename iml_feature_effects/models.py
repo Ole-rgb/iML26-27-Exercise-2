@@ -27,13 +27,6 @@ ALPHA_GRID = np.unique(
     )
 )
 
-# Chosen from results/cv_scores.csv (scripts/select_models.py)
-SELECTED_ALPHAS = {
-    "parole": {"overfit": 1e-4, "fit": ..., "underfit": ...},
-    "heart_failure": {"overfit": 1e-4, "fit": ..., "underfit": ...},
-    "german_credit": {"overfit": 1e-4, "fit": ..., "underfit": ...},
-}
-
 
 class _QuietMLPClassifier(MLPClassifier):
     """:class:`MLPClassifier` that does not warn when it stops at ``max_iter`` (intended here)."""
@@ -64,24 +57,11 @@ def make_mlp(alpha: float, seed: int = 0) -> Pipeline:
     )
 
 
-def get_selected_models(seed: int = 0) -> dict[str, dict[str, BaseEstimator]]:
-    """Return unfitted models, keyed by a unique name used in result tables.
-
-    - ``mlp_underfit``: a single hidden neuron. The model is (up to the output layer) a ReLU of one
-      linear projection of the inputs, far too little capacity for e.g. the bimodal daily rental pattern.
-    - ``mlp_fit``: a moderately sized MLP with early stopping on a validation split.
-    - ``mlp_overfit``: a large MLP without regularization, trained for many epochs on only 20
-      training points, so it can memorize them.
+def get_models(seed: int = 0) -> dict[str, BaseEstimator]:
+    """Return one unfitted MLP per value in ``ALPHA_GRID``, from overfit (small) to underfit (large).
 
     :param seed: Random seed passed to every model.
-    :return: Mapping from model name to unfitted scikit-learn regressor.
+    :return: Mapping from model name to unfitted scikit-learn classifier.
     :rtype: dict[str, BaseEstimator]
     """
-    return {
-        name: {fit: make_mlp(alpha, seed) for fit, alpha in alphas.items()} for name, alphas in SELECTED_ALPHAS.items()
-    }
-
-
-def get_cv_models(seed: int = 0) -> dict[str, BaseEstimator]:
-    """ """
     return {f"mlp_alpha_{alpha:.2e}": make_mlp(alpha, seed) for alpha in ALPHA_GRID}

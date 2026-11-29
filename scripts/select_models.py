@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 from tqdm import tqdm
 
-from iml_feature_effects import get_cv_models, load_german_credit, load_heart_failure, load_parole_violators
+from iml_feature_effects import get_models, load_german_credit, load_heart_failure, load_parole_violators
 from iml_feature_effects.evaluate import cross_validate_models
 
 RESULTS = Path("results")
@@ -21,7 +21,7 @@ SEED = 0
 
 def main() -> None:
     datasets = [load_parole_violators(), load_heart_failure(), load_german_credit()]
-    models = get_cv_models(seed=SEED)
+    models = get_models(seed=SEED)
 
     cv_scores = []
 

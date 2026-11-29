@@ -1,7 +1,7 @@
 from iml_feature_effects.data import Dataset, load_german_credit, load_heart_failure, load_parole_violators
 from iml_feature_effects.effects import EffectProperty, FeatureEffect, PartialDependence, Roughness
 from iml_feature_effects.evaluate import evaluate
-from iml_feature_effects.models import get_cv_models, get_selected_models
+from iml_feature_effects.models import get_models
 
 __all__ = [
     "Dataset",
@@ -10,8 +10,7 @@ __all__ = [
     "PartialDependence",
     "Roughness",
     "evaluate",
-    "get_cv_models",
-    "get_selected_models",
+    "get_models",
     "load_parole_violators",
     "load_german_credit",
     "load_heart_failure",
