@@ -5,7 +5,8 @@ feature, the (average) effect of that feature on the prediction. :class:`Partial
 example. You may add others (ICE, ALE, SHAP dependence, ...).
 
 An :class:`EffectProperty` scores such a curve, e.g. to compare explanations across models of
-different fit. :class:`EffectRange` measures how strong a feature appears.
+different fit. :class:`EffectRange` measures how strong a feature appears and :class:`Roughness` how
+much its curve bends.
 """
 
 from __future__ import annotations
@@ -101,3 +102,21 @@ class EffectRange(EffectProperty):
 
     def score(self, curve: pd.DataFrame) -> float:
         return float(np.ptp(curve["effect"]))
+
+
+class Roughness(EffectProperty):
+    """Mean absolute change in slope between neighbouring grid segments.
+
+    Slopes are measured in units of (effect range) / (feature range), so the score is scale-free. It is
+    0 for a straight or exactly flat curve; larger values mean a more bent or jagged curve. Because it is
+    divided by the effect range, tiny wiggles of a nearly flat curve count as much as large ones.
+    """
+
+    name = "roughness"
+
+    def score(self, curve: pd.DataFrame) -> float:
+        value, effect = curve["value"].to_numpy(float), curve["effect"].to_numpy(float)
+        if len(effect) < 3 or np.ptp(effect) == 0:
+            return 0.0
+        slopes = np.diff(effect / np.ptp(effect)) / np.diff(value / np.ptp(value))
+        return float(np.abs(np.diff(slopes)).mean())

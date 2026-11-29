@@ -17,6 +17,7 @@ from tqdm import tqdm
 from iml_feature_effects import (
     EffectRange,
     PartialDependence,
+    Roughness,
     evaluate,
     get_models,
     load_german_credit,
@@ -86,7 +87,7 @@ def main() -> None:
                 datasets=[(ds, features)],
                 models=models,
                 effect=PartialDependence(),
-                properties=[EffectRange()],
+                properties=[EffectRange(), Roughness()],
                 seed=SEED,
             )
             for ds, features in tqdm(datasets, desc="datasets")
