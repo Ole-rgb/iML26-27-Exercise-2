@@ -25,7 +25,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["iml_feature_effects"]
+packages = ["iml_feature_effects", "plots"]
 
 # Recommended (not enforced) code style, see README.md.
 [tool.ruff]
