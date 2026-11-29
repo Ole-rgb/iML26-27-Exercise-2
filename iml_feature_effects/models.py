@@ -20,12 +20,16 @@ from sklearn.preprocessing import StandardScaler
 ALPHA_GRID = np.unique(
     np.concatenate(
         [
-            np.logspace(-4, 0, 6),  # overfit side
+            np.logspace(-3, 0, 6)[::2],  # overfit side
             np.logspace(0, 1.5, 10),  # transition
-            [1e2],  # underfitting (constant plateau)
+            [1e2, 2e2],  # underfitting (constant plateau)
         ]
     )
 )
+
+
+# Larger than any dataset here, so scikit-learn clips it to the number of training samples.
+FULL_BATCH = 1_000_000
 
 
 class _QuietMLPClassifier(MLPClassifier):
@@ -34,6 +38,7 @@ class _QuietMLPClassifier(MLPClassifier):
     def fit(self, X, y):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", category=ConvergenceWarning)
+            warnings.filterwarnings("ignore", message="Got `batch_size`")  # intended, see FULL_BATCH
             return super().fit(X, y)
 
 
@@ -43,9 +48,13 @@ def _mlp(**kwargs) -> Pipeline:
 
 
 def make_mlp(alpha: float, seed: int = 0) -> Pipeline:
-    """The MLP used for all experiments: two hidden layers of 128, trained to convergence.
+    """The MLP used for all experiments: two hidden layers of 128, up to 3000 iterations.
 
     Only the L2 strength ``alpha`` varies between models, so the fit is controlled by regularization alone.
+
+    Training is full-batch: scikit-learn divides the L2 penalty by the mini-batch size, so with
+    mini-batches a small leftover batch would change the effective regularization with the number of
+    training samples, and cross-validation would not transfer to the refitted models.
 
     :param alpha: L2 regularization strength.
     :param seed: Random seed for weight initialization and batch shuffling.
@@ -53,7 +62,13 @@ def make_mlp(alpha: float, seed: int = 0) -> Pipeline:
     :rtype: Pipeline
     """
     return _mlp(
-        hidden_layer_sizes=(128, 128), alpha=alpha, max_iter=3000, tol=1e-6, n_iter_no_change=100, random_state=seed
+        hidden_layer_sizes=(128, 128),
+        alpha=alpha,
+        batch_size=FULL_BATCH,
+        max_iter=3000,
+        tol=1e-6,
+        n_iter_no_change=100,
+        random_state=seed,
     )
 
 
