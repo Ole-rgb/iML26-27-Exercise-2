@@ -29,9 +29,7 @@ def plot_curves(curves: pd.DataFrame, dataset: str, path: Path) -> None:
             ax.set_title(group)
             ax.set_xlabel(feature)
         row[0].set_ylabel("centered partial dependence")
-    handles = {
-        label: line for ax in axes[0] for line, label in zip(*ax.get_legend_handles_labels(), strict=True)
-    }
+    handles = {label: line for ax in axes[0] for line, label in zip(*ax.get_legend_handles_labels(), strict=True)}
     labels = sorted(handles, key=lambda label: float(label.removeprefix("alpha_")))
     fig.legend([handles[s] for s in labels], labels, loc="center left", bbox_to_anchor=(1, 0.5), fontsize=8)
     fig.suptitle(dataset)
